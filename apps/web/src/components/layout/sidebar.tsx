@@ -1,26 +1,24 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import {
-  LayoutDashboard,
-  CheckSquare,
-  Kanban,
-  FileText,
-  Users,
-  FolderOpen,
-  Building2,
-  DollarSign,
-  Package,
+  BarChart3,
   Briefcase,
-  Scale,
-  Settings,
+  Building2,
+  CheckSquare,
   ChevronDown,
   ChevronRight,
   Cpu,
-  BarChart3,
+  DollarSign,
+  FolderOpen,
+  LayoutDashboard,
+  Package,
+  Scale,
+  Settings,
+  Users,
 } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 interface NavItem {
@@ -111,6 +109,7 @@ const navItems: NavItem[] = [
     label: "Vận hành KCN",
     icon: BarChart3,
     children: [
+      { label: "Phân khu & Lô đất", href: "/operations/zones" },
       { label: "Doanh nghiệp thuê", href: "/operations/tenants" },
       { label: "Work Orders", href: "/operations/workorders" },
     ],
@@ -145,8 +144,7 @@ const navItems: NavItem[] = [
 function NavGroup({ item }: { item: NavItem }) {
   const pathname = usePathname();
   const isActive =
-    item.href === pathname ||
-    item.children?.some((c) => pathname.startsWith(c.href));
+    item.href === pathname || item.children?.some((c) => pathname.startsWith(c.href));
   const [open, setOpen] = useState(isActive ?? false);
 
   if (item.href) {
@@ -177,18 +175,12 @@ function NavGroup({ item }: { item: NavItem }) {
         onClick={() => setOpen(!open)}
         className={cn(
           "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
-          isActive
-            ? "text-indigo-300"
-            : "text-slate-300 hover:bg-slate-700 hover:text-white",
+          isActive ? "text-indigo-300" : "text-slate-300 hover:bg-slate-700 hover:text-white",
         )}
       >
         <item.icon className="w-4 h-4 flex-shrink-0" />
         <span className="flex-1 text-left">{item.label}</span>
-        {open ? (
-          <ChevronDown className="w-3.5 h-3.5" />
-        ) : (
-          <ChevronRight className="w-3.5 h-3.5" />
-        )}
+        {open ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
       </button>
       {open && (
         <div className="ml-7 mt-0.5 space-y-0.5">

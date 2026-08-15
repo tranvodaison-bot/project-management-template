@@ -1,0 +1,46 @@
+// Zone / Plot: Industrial-zone master data — zones, sub-zones, and leasable plots.
+// Referenced by OpsZoneTenant (tenant-to-plot leasing) and Asset (infrastructure placement).
+
+model Zone {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId        String   @db.Uuid
+  code            String // e.g. "KCN-A"
+  name            String
+  zoneType        String // 'industrial' | 'logistics' | 'residential_support' | 'green_buffer'
+  totalAreaSqm    Decimal? @db.Decimal(14, 2)
+  boundaryGeoJson Json? // GeoJSON polygon
+  status          String   @default("PLANNING") // PLANNING | UNDER_CONSTRUCTION | OPERATING
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  plots  Plot[]
+  assets Asset[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId, status])
+  @@map("zones")
+}
+
+model Plot {
+  id                     String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId               String    @db.Uuid
+  zoneId                 String    @db.Uuid
+  plotNumber             String // e.g. "B2-14"
+  areaSqm                Decimal   @db.Decimal(12, 2)
+  landUseType            String // 'production' | 'warehouse' | 'office' | 'utility'
+  centroidGeoJson        Json?
+  boundaryGeoJson        Json?
+  status                 String    @default("AVAILABLE") // AVAILABLE | RESERVED | LEASED | UNDER_DEVELOPMENT
+  ratePerSqmMonth        Decimal?  @db.Decimal(14, 2) // asking rent, VND/m2/month
+  landUseRightExpiryDate DateTime? // expiry of the master Land Use Right Certificate (LURC)
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  zone    Zone            @relation(fields: [zoneId], references: [id])
+  tenants OpsZoneTenant[]
+  assets  Asset[]
+
+  @@unique([tenantId, zoneId, plotNumber])
+  @@index([tenantId, status])
+  @@map("plots")
+}
